@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Flomo Sender",
+  "version": "1.0",
+  "description": "将网页内容发送到Flomo，支持AI总结",
+  "permissions": ["activeTab", "storage", "tabs", "scripting"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "images/flomo.png",
+      "48": "images/flomo.png",
+      "128": "images/flomo.png"
+    }
+  },
+  "icons": {
+    "16": "images/flomo.png",
+    "48": "images/flomo.png",  
+    "128": "images/flomo.png"
+  },
+  "options_page": "options.html",
+  "background": {
+    "service_worker": "background.js"
+  }
+} 

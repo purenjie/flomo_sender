@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flomo Sender</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <!-- 标签部分 -->
+    <div class="section">
+      <div class="section-header">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+          <line x1="7" y1="7" x2="7.01" y2="7"></line>
+        </svg>
+        <h2>标签</h2>
+      </div>
+      <div class="section-content">
+        <input type="text" id="tags-input" placeholder="输入标签，用空格分隔...">
+        <div class="tags-history" id="tags-history">
+          <!-- 标签历史将由JavaScript动态填充 -->
+        </div>
+      </div>
+    </div>
+
+    <!-- 标题和链接部分 -->
+    <div class="section">
+      <div class="section-header">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+        </svg>
+        <h2>标题和链接</h2>
+      </div>
+      <div class="section-content">
+        <div id="title-display" class="display-box"></div>
+        <div id="url-display" class="display-box"></div>
+      </div>
+    </div>
+
+    <!-- AI总结部分 -->
+    <div class="section">
+      <div class="section-header ai-header">
+        <div class="ai-toggle">
+          <label class="switch">
+            <input type="checkbox" id="ai-toggle">
+            <span class="slider round"></span>
+          </label>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 16v-4"></path>
+            <path d="M12 8h.01"></path>
+          </svg>
+          <h2>AI总结</h2>
+        </div>
+        <button id="generate-summary" class="ai-button" disabled>生成摘要</button>
+      </div>
+      <div class="section-content" id="ai-section" style="display: none;">
+        <textarea id="ai-summary" placeholder="AI生成的摘要将显示在这里..." readonly></textarea>
+        <div class="ai-loading" id="ai-loading" style="display: none;">
+          <div class="spinner"></div>
+          <span>正在生成摘要...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 个人感想部分 -->
+    <div class="section">
+      <div class="section-header">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <h2>个人感想</h2>
+      </div>
+      <div class="section-content">
+        <textarea id="thoughts-input" placeholder="输入你的想法..."></textarea>
+      </div>
+    </div>
+
+    <!-- 提交按钮 -->
+    <button id="submit-btn" class="submit-button">提交到 Flomo</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html> 
