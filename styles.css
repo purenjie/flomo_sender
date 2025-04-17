@@ -1,35 +1,117 @@
+:root {
+  /* 浅色模式颜色变量 - 日式自然色调 */
+  --color-paper: #f7f4ed; /* 和纸色 */
+  --color-ink: #2c2c2a;   /* 墨色 */
+  --color-stone: #b0a99f; /* 石色 */
+  --color-wood: #c5b29b;  /* 木色 */
+  --color-moss: #7a856b;  /* 苔藓色 */
+  --color-accent: #ca6e56; /* 朱红点缀 */
+  --color-box-bg: rgba(0,0,0,0.02);
+  --color-input-bg: rgba(0,0,0,0.01);
+  --color-input-border: rgba(0,0,0,0.08);
+  --color-card-bg: #ffffff;
+  --color-tag-bg: rgba(122, 133, 107, 0.1);
+  --color-tag-hover: rgba(122, 133, 107, 0.2);
+  --color-spinner-bg: rgba(122, 133, 107, 0.2);
+  --color-section-border: rgba(0,0,0,0.03);
+  
+  /* 间距变量 */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  
+  /* 阴影变量 */
+  --shadow-soft: 0 2px 8px rgba(0,0,0,0.05);
+  
+  /* 过渡变量 */
+  --transition-normal: all 0.3s ease;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* 暗色模式颜色变量 - 日式侘寂风格 */
+    --color-paper: #1a1a18; /* 墨黑纸色 */
+    --color-ink: #e0dbcf;   /* 米白墨色 */
+    --color-stone: #45433c; /* 深石色 */
+    --color-wood: #5c4f3c;  /* 深木色 */
+    --color-moss: #5e6852;  /* 暗苔色 */
+    --color-accent: #c25e4a; /* 暗朱红 */
+    --color-box-bg: rgba(255,255,255,0.05);
+    --color-input-bg: rgba(255,255,255,0.03);
+    --color-input-border: rgba(255,255,255,0.1);
+    --color-card-bg: #252523;
+    --color-tag-bg: rgba(94, 104, 82, 0.25);
+    --color-tag-hover: rgba(94, 104, 82, 0.4);
+    --color-spinner-bg: rgba(94, 104, 82, 0.2);
+    --color-section-border: rgba(255,255,255,0.05);
+  }
+}
+
+/* 手动主题切换 */
+body.dark-theme {
+  --color-paper: #1a1a18; /* 墨黑纸色 */
+  --color-ink: #e0dbcf;   /* 米白墨色 */
+  --color-stone: #45433c; /* 深石色 */
+  --color-wood: #5c4f3c;  /* 深木色 */
+  --color-moss: #5e6852;  /* 暗苔色 */
+  --color-accent: #c25e4a; /* 暗朱红 */
+  --color-box-bg: rgba(255,255,255,0.05);
+  --color-input-bg: rgba(255,255,255,0.03);
+  --color-input-border: rgba(255,255,255,0.1);
+  --color-card-bg: #252523;
+  --color-tag-bg: rgba(94, 104, 82, 0.25);
+  --color-tag-hover: rgba(94, 104, 82, 0.4);
+  --color-spinner-bg: rgba(94, 104, 82, 0.2);
+  --color-section-border: rgba(255,255,255,0.05);
+}
+
+/* 系统暗色模式优先级低于手动设置 */
+@media (prefers-color-scheme: dark) {
+  body:not(.dark-theme) {
+    /* 无需更改变量，默认跟随系统 */
+  }
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  font-family: 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 body {
   width: 380px;
-  padding: 16px;
-  background-color: #f8f9fa;
+  padding: var(--space-md);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
 }
 
 .container {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-lg);
 }
 
+/* 区块样式 */
 .section {
-  background-color: #fff;
-  border-radius: 8px;
+  background-color: var(--color-card-bg);
+  border-radius: 2px;
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  box-shadow: var(--shadow-soft);
+  transition: var(--transition-normal);
+}
+
+.section:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
 }
 
 .section-header {
   display: flex;
   align-items: center;
-  padding: 10px 16px;
-  background-color: #f8f9fa;
-  border-bottom: 1px solid #e9ecef;
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--color-section-border);
 }
 
 .ai-header {
@@ -44,78 +126,128 @@ body {
 }
 
 .icon {
-  width: 20px;
-  height: 20px;
-  margin-right: 8px;
-  color: #339af0; /* 使用Flomo的蓝色 */
+  width: 18px;
+  height: 18px;
+  margin-right: var(--space-sm);
+  color: var(--color-moss);
+  opacity: 0.85;
+  transition: var(--transition-normal);
+}
+
+.section:hover .icon {
+  color: var(--color-accent);
+  opacity: 1;
 }
 
 h2 {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 500;
-  color: #495057;
+  color: var(--color-ink);
+  letter-spacing: 0.5px;
 }
 
 .section-content {
-  padding: 16px;
+  padding: var(--space-md);
 }
 
+/* 显示框样式 */
 .display-box {
-  padding: 8px 12px;
-  background-color: #f8f9fa;
-  border-radius: 4px;
-  margin-bottom: 8px;
+  padding: var(--space-sm) var(--space-md);
+  background-color: var(--color-box-bg);
+  border-radius: 2px;
+  margin-bottom: var(--space-sm);
   word-break: break-all;
-  font-size: 14px;
-  color: #495057;
+  font-size: 13px;
+  color: var(--color-ink);
+  border-left: 2px solid var(--color-wood);
 }
 
+/* 输入框样式 */
 textarea, input[type="text"] {
   width: 100%;
-  padding: 8px 12px;
-  border: 1px solid #ced4da;
-  border-radius: 4px;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-input-border);
+  border-radius: 2px;
   resize: none;
   font-size: 14px;
+  background-color: var(--color-input-bg);
+  color: var(--color-ink);
+  transition: var(--transition-normal);
+}
+
+textarea:focus, input[type="text"]:focus {
+  outline: none;
+  border-color: var(--color-moss);
+  background-color: var(--color-card-bg);
 }
 
 textarea {
   min-height: 80px;
+  line-height: 1.5;
 }
 
 #ai-summary {
-  background-color: #f8f9fa;
+  background-color: var(--color-input-bg);
+  font-style: italic;
+  color: var(--color-ink);
+  opacity: 0.9;
 }
 
+/* 加载动画样式 */
 .ai-loading {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: var(--space-lg);
 }
 
 .spinner {
-  border: 3px solid #f3f3f3;
-  border-top: 3px solid #3498db;
+  width: 32px;
+  height: 32px;
+  position: relative;
+  margin-bottom: var(--space-md);
+}
+
+.spinner:before, .spinner:after {
+  content: "";
+  position: absolute;
   border-radius: 50%;
-  width: 24px;
-  height: 24px;
-  animation: spin 1s linear infinite;
-  margin-bottom: 10px;
+  animation: pulse 2s ease-in-out infinite;
 }
 
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+.spinner:before {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--color-spinner-bg);
 }
 
+.spinner:after {
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  margin-left: -10px;
+  background-color: var(--color-moss);
+  animation-delay: 0.5s;
+}
+
+@keyframes pulse {
+  0% { transform: scale(0.8); opacity: 0.8; }
+  50% { transform: scale(1.2); opacity: 0.3; }
+  100% { transform: scale(0.8); opacity: 0.8; }
+}
+
+/* 开关样式 */
 .switch {
   position: relative;
   display: inline-block;
   width: 36px;
   height: 20px;
-  margin-right: 8px;
+  margin-right: var(--space-sm);
 }
 
 .switch input {
@@ -131,8 +263,9 @@ textarea {
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: #ccc;
-  transition: .4s;
+  background-color: var(--color-stone);
+  opacity: 0.4;
+  transition: var(--transition-normal);
 }
 
 .slider:before {
@@ -142,12 +275,13 @@ textarea {
   width: 16px;
   left: 2px;
   bottom: 2px;
-  background-color: white;
-  transition: .4s;
+  background-color: var(--color-card-bg);
+  transition: var(--transition-normal);
 }
 
 input:checked + .slider {
-  background-color: #4dabf7;
+  background-color: var(--color-moss);
+  opacity: 0.8;
 }
 
 input:checked + .slider:before {
@@ -162,59 +296,71 @@ input:checked + .slider:before {
   border-radius: 50%;
 }
 
+/* 按钮样式 */
 .ai-button {
-  background-color: #4dabf7;
-  color: white;
-  border: none;
-  border-radius: 4px;
+  background-color: transparent;
+  color: var(--color-moss);
+  border: 1px solid var(--color-moss);
+  border-radius: 2px;
   padding: 6px 12px;
   font-size: 12px;
   cursor: pointer;
-  transition: background-color 0.3s;
+  transition: var(--transition-normal);
 }
 
 .ai-button:hover {
-  background-color: #3b8ac4;
+  background-color: var(--color-moss);
+  color: var(--color-card-bg);
 }
 
 .ai-button:disabled {
-  background-color: #ccc;
+  background-color: transparent;
+  border-color: var(--color-stone);
+  color: var(--color-stone);
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
 .submit-button {
-  background-color: #339af0;
-  color: white;
+  background-color: var(--color-moss);
+  color: var(--color-paper);
   border: none;
-  border-radius: 4px;
+  border-radius: 2px;
   padding: 12px;
   font-size: 15px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.3s;
+  transition: var(--transition-normal);
   width: 100%;
+  letter-spacing: 1px;
 }
 
 .submit-button:hover {
-  background-color: #228be6;
+  background-color: var(--color-accent);
+  transform: translateY(-1px);
+}
+
+.submit-button:active {
+  transform: translateY(0);
 }
 
 /* 通知样式 */
 .notification {
   position: absolute;
-  top: 50%; /* 垂直居中 */
-  left: 50%; /* 水平居中 */
-  transform: translate(-50%, -50%); /* 居中定位 */
-  background-color: white;
-  border-radius: 4px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-  padding: 12px 16px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: var(--color-card-bg);
+  border-radius: 2px;
+  box-shadow: var(--shadow-soft);
+  padding: var(--space-md);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-sm);
   z-index: 1000;
-  animation: fade-in 0.3s ease;
+  animation: slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   max-width: 200px;
+  color: var(--color-ink);
 }
 
 .notification.fade-out {
@@ -228,21 +374,21 @@ input:checked + .slider:before {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  color: white;
+  color: var(--color-paper);
   font-weight: bold;
 }
 
 .success .notification-icon {
-  background-color: #339af0;
+  background-color: var(--color-moss);
 }
 
 .error .notification-icon {
-  background-color: #fa5252;
+  background-color: var(--color-accent);
 }
 
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes slide-up {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 10px)); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
 }
 
 @keyframes fade-out {
@@ -252,41 +398,34 @@ input:checked + .slider:before {
 
 /* 标签历史样式 */
 .tags-history {
-  margin-top: 10px;
+  margin-top: var(--space-md);
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-xs);
 }
 
 .tag-item {
   position: relative;
-  background-color: #e7f5ff;
-  color: #339af0;
-  border-radius: 4px;
+  background-color: var(--color-tag-bg);
+  color: var(--color-moss);
+  border-radius: 2px;
   padding: 4px 8px;
+  padding-right: 20px;
   font-size: 12px;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: var(--transition-normal);
   display: flex;
   align-items: center;
-  padding-right: 20px; /* 为删除按钮留出空间 */
 }
 
 .tag-item:hover {
-  background-color: #d0ebff;
+  background-color: var(--color-tag-hover);
 }
 
 .tag-item-text {
   margin-right: 4px;
 }
 
-.tag-item-add {
-  color: #339af0;
-  font-weight: bold;
-  font-size: 14px;
-}
-
-/* 添加标签删除按钮样式 */
 .tag-delete {
   position: absolute;
   top: 2px;
@@ -298,15 +437,43 @@ input:checked + .slider:before {
   justify-content: center;
   border-radius: 50%;
   background-color: rgba(0, 0, 0, 0.1);
-  color: #495057;
+  color: var(--color-ink);
   font-size: 10px;
   cursor: pointer;
   opacity: 0.7;
-  transition: all 0.2s;
+  transition: var(--transition-normal);
 }
 
 .tag-delete:hover {
-  background-color: #fa5252;
-  color: white;
+  background-color: var(--color-accent);
+  color: var(--color-paper);
   opacity: 1;
+}
+
+/* 手动主题切换按钮（可选） */
+.theme-toggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: var(--color-box-bg);
+  border: 1px solid var(--color-input-border);
+  color: var(--color-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition-normal);
+  z-index: 10;
+}
+
+.theme-toggle:hover {
+  background-color: var(--color-tag-bg);
+}
+
+.theme-toggle svg {
+  width: 16px;
+  height: 16px;
 } 
