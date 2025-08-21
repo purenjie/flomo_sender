@@ -1,489 +1,441 @@
-document.addEventListener('DOMContentLoaded', function() {
-  // 获取当前标签页信息
-  chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
-    const currentTab = tabs[0];
-    document.getElementById('title-display').textContent = currentTab.title;
-    document.getElementById('url-display').textContent = currentTab.url;
-  });
+// 优化后的popup.js - 使用模块化架构
+class FlomoSenderPopup {
+  constructor() {
+    this.themeToggle = null;
+    this.elements = {};
+    this.isProcessing = false;
+  }
 
-  // 加载标签历史
-  loadTagsHistory();
-
-  // AI总结切换功能
-  const aiToggle = document.getElementById('ai-toggle');
-  const aiSection = document.getElementById('ai-section');
-  const generateSummaryBtn = document.getElementById('generate-summary');
-
-  aiToggle.addEventListener('change', function() {
-    if (this.checked) {
-      aiSection.style.display = 'block';
-      generateSummaryBtn.disabled = false;
-    } else {
-      aiSection.style.display = 'none';
-      generateSummaryBtn.disabled = true;
-    }
-  });
-
-  // 标签输入框事件监听
-  const tagsInput = document.getElementById('tags-input');
-  tagsInput.addEventListener('input', function() {
-    // 可以在这里添加标签自动补全功能
-  });
-
-  // 生成AI摘要 - 修改为获取网页内容
-  generateSummaryBtn.addEventListener('click', function() {
-    // 显示加载状态
-    document.getElementById('ai-loading').style.display = 'flex';
+  async init() {
+    Utils.log.info('初始化Flomo Sender弹窗');
     
-    // 设置超时
-    const timeout = setTimeout(() => {
-      document.getElementById('ai-loading').style.display = 'none';
-      showNotification('获取网页内容超时，请重试', false);
-    }, 15000); // 15秒超时
-    
-    // 获取当前标签页
-    chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
-      const currentTab = tabs[0];
-      
-      // // 检查是否是特殊页面
-      // if (currentTab.url.startsWith('chrome://') || 
-      //     currentTab.url.startsWith('chrome-extension://') ||
-      //     currentTab.url.startsWith('https://chrome.google.com/webstore/') ||
-      //     currentTab.url.endsWith('.pdf')) {
-      //   document.getElementById('ai-loading').style.display = 'none';
-      //   showNotification('无法在此类型的页面上获取内容', false);
-      //   return;
-      // }
-      
-      // 执行脚本获取网页内容
-      chrome.scripting.executeScript({
-        target: {tabId: currentTab.id},
-        function: getPageContent
-      }, (results) => {
-        if (chrome.runtime.lastError) {
-          // 更详细地记录错误信息
-          console.error('获取网页内容失败:', chrome.runtime.lastError);
-          console.error('错误消息:', chrome.runtime.lastError.message);
-          document.getElementById('ai-loading').style.display = 'none';
-          showNotification('无法获取网页内容: ' + chrome.runtime.lastError.message, false);
-          return;
-        }
-        
-        const pageContent = results[0].result;
-        console.log('获取到的网页内容长度:', pageContent.length);
-        
-        // 调用OpenAI API进行摘要
-        summarizeContent(pageContent);
-        
-        // 在成功或失败的回调中清除超时
-        clearTimeout(timeout);
-      });
-    });
-  });
-
-  // 获取网页内容的函数
-  function getPageContent() {
     try {
-      // 尝试使用 Readability 算法提取主要内容
-      // 这是一个简化版本，实际实现可能需要引入完整的 Readability 库
+      await this.cacheElements();
+      await this.loadCurrentTab();
+      await this.loadTagsHistory();
+      await this.initEventListeners();
+      await this.initTheme();
+      
+      Utils.log.info('Flomo Sender弹窗初始化完成');
+    } catch (error) {
+      Utils.log.error('初始化失败:', error);
+      NotificationManager.show('初始化失败，请刷新重试', false);
+    }
+  }
+
+  cacheElements() {
+    this.elements = {
+      titleDisplay: Utils.dom.$('#title-display'),
+      urlDisplay: Utils.dom.$('#url-display'),
+      aiToggle: Utils.dom.$('#ai-toggle'),
+      aiSection: Utils.dom.$('#ai-section'),
+      generateSummaryBtn: Utils.dom.$('#generate-summary'),
+      aiSummary: Utils.dom.$('#ai-summary'),
+      aiLoading: Utils.dom.$('#ai-loading'),
+      thoughtsInput: Utils.dom.$('#thoughts-input'),
+      tagsInput: Utils.dom.$('#tags-input'),
+      tagsHistory: Utils.dom.$('#tags-history'),
+      submitBtn: Utils.dom.$('#submit-btn')
+    };
+
+    this.themeToggle = Utils.dom.$('#theme-toggle');
+    
+    // 验证关键元素是否存在
+    const requiredElements = ['titleDisplay', 'urlDisplay', 'submitBtn'];
+    for (const key of requiredElements) {
+      if (!this.elements[key]) {
+        throw new Error(`关键元素缺失: ${key}`);
+      }
+    }
+  }
+
+  async loadCurrentTab() {
+    try {
+      const [currentTab] = await new Promise(resolve => {
+        chrome.tabs.query({active: true, currentWindow: true}, resolve);
+      });
+
+      if (currentTab) {
+        this.elements.titleDisplay.textContent = currentTab.title;
+        this.elements.urlDisplay.textContent = currentTab.url;
+        Utils.log.info('当前标签页信息已加载');
+      }
+    } catch (error) {
+      Utils.log.error('加载标签页信息失败:', error);
+    }
+  }
+
+  async loadTagsHistory() {
+    try {
+      const data = await Utils.storage.get([CONFIG.STORAGE_KEYS.TAGS_HISTORY]);
+      const tagsHistory = data.tagsHistory || [];
+      this.renderTagsHistory(tagsHistory);
+      Utils.log.info('标签历史已加载');
+    } catch (error) {
+      Utils.log.error('加载标签历史失败:', error);
+    }
+  }
+
+  initEventListeners() {
+    // AI切换功能
+    if (this.elements.aiToggle) {
+      this.elements.aiToggle.addEventListener('change', () => {
+        const isChecked = this.elements.aiToggle.checked;
+        this.elements.aiSection.style.display = isChecked ? 'block' : 'none';
+        this.elements.generateSummaryBtn.disabled = !isChecked;
+      });
+    }
+
+    // 生成AI摘要
+    if (this.elements.generateSummaryBtn) {
+      this.elements.generateSummaryBtn.addEventListener('click', 
+        this.handleGenerateSummary.bind(this)
+      );
+    }
+
+    // 提交到Flomo
+    if (this.elements.submitBtn) {
+      this.elements.submitBtn.addEventListener('click', 
+        this.handleSubmitToFlomo.bind(this)
+      );
+    }
+
+    // 主题切换
+    if (this.themeToggle) {
+      this.themeToggle.addEventListener('click', 
+        this.handleThemeToggle.bind(this)
+      );
+    }
+
+    Utils.log.info('事件监听器已初始化');
+  }
+
+  async handleGenerateSummary() {
+    if (this.isProcessing) return;
+    
+    try {
+      this.isProcessing = true;
+      Utils.dom.show(this.elements.aiLoading);
+      this.elements.generateSummaryBtn.disabled = true;
+
+      // 获取当前标签页
+      const [currentTab] = await new Promise(resolve => {
+        chrome.tabs.query({active: true, currentWindow: true}, resolve);
+      });
+
+      // 执行内容提取脚本
+      const results = await new Promise((resolve, reject) => {
+        chrome.scripting.executeScript({
+          target: {tabId: currentTab.id},
+          function: this.getPageContent
+        }, (results) => {
+          if (chrome.runtime.lastError) {
+            reject(chrome.runtime.lastError);
+          } else {
+            resolve(results);
+          }
+        });
+      });
+
+      const pageContent = results[0].result;
+      Utils.log.info('页面内容已提取，长度:', pageContent.length);
+
+      // 调用AI生成摘要
+      const result = await ApiManager.getSummary(pageContent);
+      
+      if (result.success) {
+        this.elements.aiSummary.value = result.data;
+        NotificationManager.show('AI摘要生成成功', true);
+      } else {
+        throw new Error(result.error);
+      }
+
+    } catch (error) {
+      Utils.log.error('生成摘要失败:', error);
+      NotificationManager.show(`生成摘要失败: ${error.message}`, false);
+    } finally {
+      this.isProcessing = false;
+      Utils.dom.hide(this.elements.aiLoading);
+      this.elements.generateSummaryBtn.disabled = false;
+    }
+  }
+
+  // 提取页面内容的函数（注入到页面中执行）
+  getPageContent() {
+    try {
       function getMainContent() {
-        // 获取主要内容
-        const article = document.querySelector('article');
-        if (article) {
-          return article.innerText;
+        // 尝试获取主要内容
+        const selectors = ['article', 'main', '.content', '.article', '.post'];
+        
+        for (const selector of selectors) {
+          const element = document.querySelector(selector);
+          if (element && element.innerText.trim()) {
+            return element.innerText;
+          }
         }
         
-        // 如果没有article标签，尝试获取主要内容区域
-        const mainContent = document.querySelector('main') || 
-                            document.querySelector('.content') || 
-                            document.querySelector('.article') ||
-                            document.querySelector('.post');
-        if (mainContent) {
-          return mainContent.innerText;
-        }
-        
-        // 如果以上都没有，获取所有段落内容
+        // 获取所有段落内容
         const paragraphs = Array.from(document.querySelectorAll('p'));
         if (paragraphs.length > 0) {
           return paragraphs.map(p => p.innerText).join('\n\n');
         }
         
-        // 最后的方案：获取body内容
+        // 最后的方案
         return document.body.innerText;
       }
       
-      const content = getMainContent();
-      
-      // // 如果内容太长，截取一部分
-      // const MAX_LENGTH = 15000; // 大约5000个汉字
-      // if (content.length > MAX_LENGTH) {
-      //   return content.substring(0, MAX_LENGTH) + "\n\n[内容过长，已截断]";
-      // }
-      
-      return content;
+      return getMainContent() || '无法获取页面内容';
     } catch (error) {
-      // 返回错误信息，这样可以在回调中捕获
-      return "获取内容时出错: " + error.message;
+      return `获取内容时出错: ${error.message}`;
     }
   }
 
-  // 调用OpenAI API进行摘要
-  function summarizeContent(content) {
-    // 从存储中获取API配置
-    chrome.storage.sync.get(['openaiApiKey', 'openaiApiUrl', 'defaultModel', 'models'], function(data) {
-      if (!data.openaiApiKey || !data.openaiApiUrl) {
-        alert('请先在插件设置中配置OpenAI API');
-        document.getElementById('ai-loading').style.display = 'none';
-        return;
-      }
+  async handleSubmitToFlomo() {
+    if (this.isProcessing) return;
 
-      // 获取默认模型ID
-      const modelId = data.defaultModel || (data.models && data.models.length > 0 ? data.models[0].id : 'gpt-3.5-turbo');
+    try {
+      this.isProcessing = true;
+      this.updateSubmitButton('发送中...', true);
 
-      // 调用OpenAI API
-      fetch(data.openaiApiUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${data.openaiApiKey}`
-        },
-        body: JSON.stringify({
-          model: modelId,
-          messages: [
-            {
-              role: "system",
-              content: "请阅读以下网页内容，并生成一个简短、提炼且具有实际应用参考价值的摘要。摘要应包括关键点和核心信息，以便在 flomo 笔记中进行记录。摘要长度应在100-200字之间。请按照金字塔原理展示，每个点通过换行使用 - 进行区分。硬性要求：由于是纯文本，不要使用加粗格式。"
-            },
-            {
-              role: "user",
-              content: `${content}`
-            }
-          ],
-          max_tokens: 500
-        })
-      })
-      .then(response => response.json())
-      .then(data => {
-        document.getElementById('ai-loading').style.display = 'none';
-        if (data.choices && data.choices.length > 0) {
-          document.getElementById('ai-summary').value = data.choices[0].message.content;
-        } else {
-          throw new Error('API返回数据格式错误');
+      // 收集数据
+      const formData = this.collectFormData();
+      const flomoContent = this.buildFlomoContent(formData);
+
+      // 发送到Flomo
+      const result = await ApiManager.sendToFlomo(flomoContent);
+
+      if (result.success) {
+        // 保存使用过的标签
+        if (formData.rawTags) {
+          await this.saveTagsToHistory(formData.rawTags);
         }
-      })
-      .catch(error => {
-        document.getElementById('ai-loading').style.display = 'none';
-        showNotification('生成摘要失败：' + error.message, false);
-        console.error('Error:', error);
-      });
-    });
-  }
 
-  // 提交到Flomo
-  document.getElementById('submit-btn').addEventListener('click', function() {
-    console.log('点击了提交按钮');
-    
-    chrome.storage.sync.get(['flomoApiUrl'], function(data) {
-      console.log('获取到的Flomo API URL:', data.flomoApiUrl);
-      
-      if (!data.flomoApiUrl) {
-        showNotification('请先在插件设置中配置Flomo API', false);
-        return;
-      }
-
-      const title = document.getElementById('title-display').textContent;
-      const url = document.getElementById('url-display').textContent;
-      const aiSummary = document.getElementById('ai-summary').value;
-      const thoughts = document.getElementById('thoughts-input').value;
-      const tagsInput = document.getElementById('tags-input').value.trim();
-      
-      // 处理标签
-      const tags = tagsInput
-        .split(/\s+/)
-        .filter(tag => tag)
-        .map(tag => tag.startsWith('#') ? tag : `#${tag}`)
-        .join(' ');
-
-      console.log('准备发送的数据:', { title, url, aiSummary, thoughts, tags });
-
-      // 构建发送到Flomo的内容
-      let flomoContent = '';
-      
-      if (tags) {
-        flomoContent += `${tags}\n`;
-      }
-      
-      if (aiToggle.checked && aiSummary) {
-        flomoContent += `AI总结\n${aiSummary}\n\n`;
-      }
-      
-      if (thoughts) {
-        flomoContent += `个人感想\n${thoughts}\n\n`;
-      }
-
-      flomoContent += `${title}\n${url}`;
-
-      // 显示加载状态
-      const submitBtn = document.getElementById('submit-btn');
-      const originalText = submitBtn.textContent;
-      submitBtn.textContent = '发送中...';
-      submitBtn.disabled = true;
-
-      console.log('发送到Flomo的内容:', flomoContent);
-      console.log('发送到Flomo的API URL:', data.flomoApiUrl);
-
-      // 使用 XMLHttpRequest 发送请求
-      console.log('使用 XMLHttpRequest 发送请求...');
-      const xhr = new XMLHttpRequest();
-      xhr.open('POST', data.flomoApiUrl, true);
-      xhr.setRequestHeader('Content-Type', 'application/json');
-
-      xhr.onreadystatechange = function() {
-        console.log('XHR 状态变化:', xhr.readyState, xhr.status);
+        // 清空表单
+        this.clearForm();
+        NotificationManager.show('已记录', true);
         
-        if (xhr.readyState === 4) {
-          console.log('XHR 完成, 状态:', xhr.status);
-          console.log('响应文本:', xhr.responseText);
-          
-          // 恢复按钮状态
-          submitBtn.textContent = originalText;
-          submitBtn.disabled = false;
-          
-          if (xhr.status >= 200 && xhr.status < 300) {
-            try {
-              const data = JSON.parse(xhr.responseText);
-              console.log('解析后的响应数据:', data);
-              
-              if (data && data.code === 0) {
-                // 保存使用过的标签
-                if (tagsInput) {
-                  saveTagsToHistory(tagsInput.split(/\s+/).filter(tag => tag));
-                }
-                
-                showNotification('已记录', true);
-                // 清空输入框
-                document.getElementById('ai-summary').value = '';
-                document.getElementById('thoughts-input').value = '';
-                document.getElementById('tags-input').value = '';
-              } else {
-                showNotification(data && data.message ? data.message : '未知错误', false);
-              }
-            } catch (e) {
-              console.error('JSON解析错误:', e);
-              showNotification('发送失败: 无法解析响应数据', false);
-            }
-          } else {
-            showNotification(`发送失败: HTTP错误 ${xhr.status}`, false);
-          }
-        }
-      };
+      } else {
+        throw new Error(result.error);
+      }
 
-      xhr.onerror = function(e) {
-        console.error('XHR 错误:', e);
-        submitBtn.textContent = originalText;
-        submitBtn.disabled = false;
-        showNotification('发送失败: 网络错误', false);
-      };
-
-      const requestBody = JSON.stringify({
-        content: flomoContent
-      });
-      console.log('请求体:', requestBody);
-      xhr.send(requestBody);
-    });
-  });
-
-  // 加载标签历史
-  function loadTagsHistory() {
-    chrome.storage.sync.get(['tagsHistory'], function(data) {
-      const tagsHistory = data.tagsHistory || [];
-      renderTagsHistory(tagsHistory);
-    });
+    } catch (error) {
+      Utils.log.error('发送到Flomo失败:', error);
+      NotificationManager.show(`发送失败: ${error.message}`, false);
+    } finally {
+      this.isProcessing = false;
+      this.updateSubmitButton('添加到记忆库', false);
+    }
   }
 
-  // 渲染标签历史
-  function renderTagsHistory(tags) {
-    const tagsHistoryContainer = document.getElementById('tags-history');
-    tagsHistoryContainer.innerHTML = '';
+  collectFormData() {
+    return {
+      title: this.elements.titleDisplay.textContent,
+      url: this.elements.urlDisplay.textContent,
+      aiSummary: this.elements.aiSummary.value.trim(),
+      thoughts: Utils.validation.sanitizeInput(this.elements.thoughtsInput.value.trim()),
+      rawTags: this.elements.tagsInput.value.trim(),
+      tags: Utils.formatTags(this.elements.tagsInput.value.trim()),
+      useAI: this.elements.aiToggle.checked
+    };
+  }
+
+  buildFlomoContent(formData) {
+    let content = '';
     
-    // 只显示最近使用的10个标签
-    const recentTags = tags.slice(0, 10);
+    if (formData.tags) {
+      content += `${formData.tags}\n`;
+    }
+    
+    if (formData.useAI && formData.aiSummary) {
+      content += `AI总结\n${formData.aiSummary}\n\n`;
+    }
+    
+    if (formData.thoughts) {
+      content += `个人感想\n${formData.thoughts}\n\n`;
+    }
+
+    content += `${formData.title}\n${formData.url}`;
+    
+    return content;
+  }
+
+  clearForm() {
+    this.elements.aiSummary.value = '';
+    this.elements.thoughtsInput.value = '';
+    this.elements.tagsInput.value = '';
+  }
+
+  updateSubmitButton(text, disabled) {
+    this.elements.submitBtn.textContent = text;
+    this.elements.submitBtn.disabled = disabled;
+  }
+
+  renderTagsHistory(tags) {
+    if (!this.elements.tagsHistory) return;
+    
+    this.elements.tagsHistory.innerHTML = '';
+    
+    const recentTags = tags.slice(0, CONFIG.UI.DISPLAY_TAG_COUNT);
     
     recentTags.forEach(tag => {
-      const tagItem = document.createElement('div');
-      tagItem.className = 'tag-item';
-      
-      const tagText = document.createElement('span');
-      tagText.className = 'tag-item-text';
-      tagText.textContent = tag.startsWith('#') ? tag : `#${tag}`;
-      
-      // 添加删除按钮
-      const deleteBtn = document.createElement('span');
-      deleteBtn.className = 'tag-delete';
-      deleteBtn.textContent = '×';
-      deleteBtn.title = '删除标签';
-      
-      // 删除按钮点击事件
-      deleteBtn.addEventListener('click', function(e) {
-        e.stopPropagation(); // 阻止事件冒泡，避免触发标签点击事件
-        removeTagFromHistory(tag);
-      });
-      
-      tagItem.appendChild(tagText);
-      tagItem.appendChild(deleteBtn);
-      
-      // 点击标签项添加到输入框
-      tagItem.addEventListener('click', function() {
-        const tagsInput = document.getElementById('tags-input');
-        const currentTags = tagsInput.value.trim().split(/\s+/).filter(t => t);
-        
-        // 获取完整的标签文本（包含#）
-        const fullTag = tag.startsWith('#') ? tag : `#${tag}`;
-        
-        // 检查标签是否已存在
-        const tagWithoutHash = tag.startsWith('#') ? tag.substring(1) : tag;
-        const exists = currentTags.some(t => {
-          const tWithoutHash = t.startsWith('#') ? t.substring(1) : t;
-          return tWithoutHash.toLowerCase() === tagWithoutHash.toLowerCase();
-        });
-        
-        if (!exists) {
-          // 添加标签到输入框（保留#符号）
-          if (currentTags.length > 0) {
-            tagsInput.value = `${tagsInput.value.trim()} ${fullTag}`;
-          } else {
-            tagsInput.value = fullTag;
-          }
-        }
-      });
-      
-      tagsHistoryContainer.appendChild(tagItem);
+      const tagItem = this.createTagItem(tag);
+      this.elements.tagsHistory.appendChild(tagItem);
     });
   }
 
-  // 从历史记录中删除标签
-  function removeTagFromHistory(tagToRemove) {
-    chrome.storage.sync.get(['tagsHistory'], function(data) {
+  createTagItem(tag) {
+    const tagItem = Utils.dom.createElement('div', 'tag-item');
+    const tagText = Utils.dom.createElement('span', 'tag-item-text', tag.startsWith('#') ? tag : `#${tag}`);
+    const deleteBtn = Utils.dom.createElement('span', 'tag-delete', '×');
+    
+    deleteBtn.title = '删除标签';
+    deleteBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.removeTagFromHistory(tag);
+    });
+    
+    tagItem.addEventListener('click', () => {
+      this.addTagToInput(tag);
+    });
+    
+    tagItem.appendChild(tagText);
+    tagItem.appendChild(deleteBtn);
+    
+    return tagItem;
+  }
+
+  addTagToInput(tag) {
+    const currentTags = this.elements.tagsInput.value.trim().split(/\s+/).filter(t => t);
+    const fullTag = tag.startsWith('#') ? tag : `#${tag}`;
+    const tagWithoutHash = tag.startsWith('#') ? tag.substring(1) : tag;
+    
+    // 检查是否已存在
+    const exists = currentTags.some(t => {
+      const tWithoutHash = t.startsWith('#') ? t.substring(1) : t;
+      return tWithoutHash.toLowerCase() === tagWithoutHash.toLowerCase();
+    });
+    
+    if (!exists) {
+      const newValue = currentTags.length > 0 
+        ? `${this.elements.tagsInput.value.trim()} ${fullTag}`
+        : fullTag;
+      this.elements.tagsInput.value = newValue;
+    }
+  }
+
+  async removeTagFromHistory(tagToRemove) {
+    try {
+      const data = await Utils.storage.get([CONFIG.STORAGE_KEYS.TAGS_HISTORY]);
       let tagsHistory = data.tagsHistory || [];
       
-      // 移除#前缀进行比较
-      const tagToRemoveWithoutHash = tagToRemove.startsWith('#') ? tagToRemove.substring(1) : tagToRemove;
+      const tagToRemoveWithoutHash = tagToRemove.startsWith('#') ? 
+        tagToRemove.substring(1) : tagToRemove;
       
-      // 过滤掉要删除的标签
       tagsHistory = tagsHistory.filter(tag => {
         const tagWithoutHash = tag.startsWith('#') ? tag.substring(1) : tag;
         return tagWithoutHash.toLowerCase() !== tagToRemoveWithoutHash.toLowerCase();
       });
       
-      // 保存更新后的历史记录
-      chrome.storage.sync.set({ tagsHistory: tagsHistory }, function() {
-        // 重新渲染标签历史
-        renderTagsHistory(tagsHistory);
-      });
-    });
+      await Utils.storage.set({ [CONFIG.STORAGE_KEYS.TAGS_HISTORY]: tagsHistory });
+      this.renderTagsHistory(tagsHistory);
+      
+    } catch (error) {
+      Utils.log.error('删除标签失败:', error);
+    }
   }
 
-  // 保存标签到历史记录
-  function saveTagsToHistory(newTags) {
-    chrome.storage.sync.get(['tagsHistory'], function(data) {
+  async saveTagsToHistory(tagsString) {
+    try {
+      const data = await Utils.storage.get([CONFIG.STORAGE_KEYS.TAGS_HISTORY]);
       let tagsHistory = data.tagsHistory || [];
       
-      // 处理新标签
+      const newTags = tagsString.split(/\s+/).filter(tag => tag);
+      
       newTags.forEach(tag => {
-        // 移除#前缀
         const tagWithoutHash = tag.startsWith('#') ? tag.substring(1) : tag;
         
-        // 检查标签是否已存在
+        // 移除已存在的标签
         const existingIndex = tagsHistory.findIndex(t => {
           const tWithoutHash = t.startsWith('#') ? t.substring(1) : t;
           return tWithoutHash.toLowerCase() === tagWithoutHash.toLowerCase();
         });
         
-        // 如果标签已存在，先移除它
         if (existingIndex !== -1) {
           tagsHistory.splice(existingIndex, 1);
         }
         
-        // 将新标签添加到数组开头
+        // 添加到开头
         tagsHistory.unshift(tagWithoutHash);
       });
       
-      // 限制历史记录大小为30个标签
-      tagsHistory = tagsHistory.slice(0, 30);
+      // 限制历史记录大小
+      tagsHistory = tagsHistory.slice(0, CONFIG.UI.MAX_TAG_HISTORY);
       
-      // 保存更新后的历史记录
-      chrome.storage.sync.set({ tagsHistory: tagsHistory }, function() {
-        // 重新渲染标签历史
-        renderTagsHistory(tagsHistory);
-      });
-    });
+      await Utils.storage.set({ [CONFIG.STORAGE_KEYS.TAGS_HISTORY]: tagsHistory });
+      this.renderTagsHistory(tagsHistory);
+      
+    } catch (error) {
+      Utils.log.error('保存标签历史失败:', error);
+    }
   }
 
-  // 主题切换功能
-  const themeToggle = document.getElementById('theme-toggle');
-  themeToggle.addEventListener('click', function() {
-    document.body.classList.toggle('dark-theme');
-    
-    // 保存用户主题偏好
-    const isDarkTheme = document.body.classList.contains('dark-theme');
-    chrome.storage.sync.set({ darkTheme: isDarkTheme });
-    
-    // 更新切换按钮图标
-    updateThemeToggleIcon(isDarkTheme);
-  });
-
-  // 加载用户主题偏好
-  chrome.storage.sync.get(['darkTheme'], function(data) {
-    if (data.darkTheme) {
-      document.body.classList.add('dark-theme');
-      updateThemeToggleIcon(true);
-    } else {
-      updateThemeToggleIcon(false);
+  async initTheme() {
+    try {
+      const data = await Utils.storage.get([CONFIG.STORAGE_KEYS.DARK_THEME]);
+      
+      if (data.darkTheme) {
+        document.body.classList.add('dark-theme');
+        this.updateThemeIcon(true);
+      } else {
+        document.body.classList.remove('dark-theme');
+        this.updateThemeIcon(false);
+      }
+      
+      Utils.log.info('主题已初始化:', data.darkTheme ? '暗色' : '亮色');
+    } catch (error) {
+      Utils.log.error('主题初始化失败:', error);
     }
-  });
+  }
 
-  // 更新主题切换按钮图标
-  function updateThemeToggleIcon(isDarkTheme) {
-    const iconSvg = themeToggle.querySelector('svg');
-    if (isDarkTheme) {
-      // 显示太阳图标
-      iconSvg.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
-    } else {
-      // 显示月亮图标
-      iconSvg.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+  async handleThemeToggle(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    try {
+      document.body.classList.toggle('dark-theme');
+      const isDarkTheme = document.body.classList.contains('dark-theme');
+      
+      await Utils.storage.set({ [CONFIG.STORAGE_KEYS.DARK_THEME]: isDarkTheme });
+      this.updateThemeIcon(isDarkTheme);
+      
+      Utils.log.info('主题已切换:', isDarkTheme ? '暗色' : '亮色');
+    } catch (error) {
+      Utils.log.error('主题切换失败:', error);
     }
+  }
+
+  updateThemeIcon(isDarkTheme) {
+    if (!this.themeToggle) return;
+    
+    const iconSvg = this.themeToggle.querySelector('svg');
+    if (iconSvg) {
+      if (isDarkTheme) {
+        // 太阳图标
+        iconSvg.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+      } else {
+        // 月亮图标
+        iconSvg.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+      }
+    }
+  }
+}
+
+// 启动应用
+document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const app = new FlomoSenderPopup();
+    await app.init();
+  } catch (error) {
+    console.error('[Flomo Sender] 启动失败:', error);
   }
 });
-
-// 显示通知的函数
-function showNotification(message, isSuccess = true) {
-  // 创建通知元素
-  const notification = document.createElement('div');
-  notification.className = `notification ${isSuccess ? 'success' : 'error'}`;
-  
-  // 创建图标
-  const icon = document.createElement('span');
-  icon.className = 'notification-icon';
-  icon.textContent = isSuccess ? 'i' : '!';
-  
-  // 创建消息文本
-  const text = document.createElement('span');
-  text.textContent = message;
-  
-  // 组装通知
-  notification.appendChild(icon);
-  notification.appendChild(text);
-  
-  // 添加到AI总结区域
-  const aiSection = document.querySelector('.section:nth-child(3)');
-  aiSection.style.position = 'relative'; // 确保可以相对于此元素定位
-  aiSection.appendChild(notification);
-  
-  // 3秒后自动移除
-  setTimeout(() => {
-    notification.classList.add('fade-out');
-    setTimeout(() => {
-      aiSection.removeChild(notification);
-    }, 300);
-  }, 2000);
-} 

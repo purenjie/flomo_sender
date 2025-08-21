@@ -67,11 +67,41 @@ body.dark-theme {
   --color-section-border: rgba(255,255,255,0.05);
 }
 
-/* 系统暗色模式优先级低于手动设置 */
-@media (prefers-color-scheme: dark) {
-  body:not(.dark-theme) {
-    /* 无需更改变量，默认跟随系统 */
-  }
+/* 暗色主题专用样式 */
+body.dark-theme {
+  /* 使用!important确保优先级 */
+  --color-paper: #1a1a18 !important;
+  --color-ink: #e0dbcf !important;
+  --color-stone: #45433c !important;
+  --color-wood: #5c4f3c !important;
+  --color-moss: #5e6852 !important;
+  --color-accent: #c25e4a !important;
+  --color-box-bg: rgba(255,255,255,0.05) !important;
+  --color-input-bg: rgba(255,255,255,0.03) !important;
+  --color-input-border: rgba(255,255,255,0.1) !important;
+  --color-card-bg: #252523 !important;
+  --color-tag-bg: rgba(94, 104, 82, 0.25) !important;
+  --color-tag-hover: rgba(94, 104, 82, 0.4) !important;
+  --color-spinner-bg: rgba(94, 104, 82, 0.2) !important;
+  --color-section-border: rgba(255,255,255,0.05) !important;
+}
+
+/* 亮色主题专用样式 */
+body:not(.dark-theme) {
+  --color-paper: #f7f4ed !important;
+  --color-ink: #2c2c2a !important;
+  --color-stone: #b0a99f !important;
+  --color-wood: #c5b29b !important;
+  --color-moss: #7a856b !important;
+  --color-accent: #ca6e56 !important;
+  --color-box-bg: rgba(0,0,0,0.02) !important;
+  --color-input-bg: rgba(0,0,0,0.01) !important;
+  --color-input-border: rgba(0,0,0,0.08) !important;
+  --color-card-bg: #ffffff !important;
+  --color-tag-bg: rgba(122, 133, 107, 0.1) !important;
+  --color-tag-hover: rgba(122, 133, 107, 0.2) !important;
+  --color-spinner-bg: rgba(122, 133, 107, 0.2) !important;
+  --color-section-border: rgba(0,0,0,0.03) !important;
 }
 
 * {
@@ -450,7 +480,7 @@ input:checked + .slider:before {
   opacity: 1;
 }
 
-/* 手动主题切换按钮（可选） */
+/* 手动主题切换按钮 */
 .theme-toggle {
   position: absolute;
   top: 10px;
@@ -466,11 +496,14 @@ input:checked + .slider:before {
   justify-content: center;
   cursor: pointer;
   transition: var(--transition-normal);
-  z-index: 10;
+  z-index: 100;
+  opacity: 0.8;
 }
 
 .theme-toggle:hover {
   background-color: var(--color-tag-bg);
+  opacity: 1;
+  transform: scale(1.05);
 }
 
 .theme-toggle svg {
