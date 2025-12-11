@@ -216,11 +216,113 @@ textarea {
   line-height: 1.5;
 }
 
-#ai-summary {
-  background-color: var(--color-input-bg);
-  font-style: italic;
+/* AI洞察内容区域 */
+.ai-insight-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  animation: fadeIn 0.4s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.insight-summary {
+  background: var(--color-box-bg);
+  border-radius: 4px;
+  padding: var(--space-md);
+  transition: var(--transition-normal);
+}
+
+.insight-summary:hover {
+  background: var(--color-input-bg);
+}
+
+.insight-question {
+  background: var(--color-tag-bg);
+  border-left: 3px solid var(--color-accent);
+  border-radius: 4px;
+  padding: var(--space-md);
+  transition: var(--transition-normal);
+  position: relative;
+}
+
+.insight-question:hover {
+  border-left-width: 4px;
+  padding-left: calc(var(--space-md) - 1px);
+}
+
+.insight-question::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 100%;
+  background: linear-gradient(to bottom, var(--color-accent), var(--color-moss));
+  border-radius: 4px 0 0 4px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.insight-question:hover::before {
+  opacity: 1;
+}
+
+.insight-divider {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--color-section-border) 20%,
+    var(--color-section-border) 80%,
+    transparent
+  );
+  margin: var(--space-xs) 0;
+}
+
+.insight-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-weight: 500;
+  font-size: 13px;
+  margin-bottom: var(--space-sm);
+  color: var(--color-moss);
+  opacity: 0.85;
+  letter-spacing: 0.3px;
+}
+
+.insight-icon {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.5;
+  opacity: 0.8;
+}
+
+.insight-text {
+  line-height: 1.7;
+  white-space: pre-wrap;
   color: var(--color-ink);
-  opacity: 0.9;
+  font-size: 14px;
+  word-wrap: break-word;
+}
+
+.insight-summary .insight-text {
+  opacity: 0.95;
+}
+
+.insight-question .insight-text {
+  font-weight: 400;
+  opacity: 1;
 }
 
 /* 加载动画样式 */
@@ -509,4 +611,455 @@ input:checked + .slider:before {
 .theme-toggle svg {
   width: 16px;
   height: 16px;
-} 
+}
+
+/* ==================== 选项页专用样式 ==================== */
+
+/* 选项页容器 */
+.options-page {
+  width: 100% !important;
+  max-width: none !important;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  min-height: 100vh;
+  padding: 48px 32px;
+  /* Reason: 使用固定padding值确保在不同屏幕上有一致的呼吸感 */
+  /* Reason: 覆盖body的380px宽度限制，让选项页可以全宽显示 */
+}
+
+.options-container {
+  max-width: 680px;
+  margin: 0 auto;
+  /* Reason: 680px是阅读舒适度的黄金宽度，避免内容过宽导致视线疲劳 */
+}
+
+/* 页面标题 */
+.options-header {
+  position: relative;
+  margin-bottom: 40px;
+  padding-left: var(--space-md);
+  /* Reason: 增加底部间距，让标题与内容有更好的视觉分离 */
+}
+
+.header-accent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3px;
+  height: 100%;
+  background: var(--color-accent);
+  border-radius: 2px;
+}
+
+.options-header h1 {
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--color-ink);
+  margin: 0;
+  letter-spacing: 0.5px;
+}
+
+/* 设置卡片 */
+.settings-card {
+  background: var(--color-card-bg);
+  border-radius: 8px;
+  box-shadow: var(--shadow-soft);
+  margin-bottom: 24px;
+  overflow: hidden;
+  transition: var(--transition-normal);
+  /* Reason: 增加圆角到8px，让卡片更现代化；统一间距为24px */
+}
+
+.settings-card:hover {
+  box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+  transform: translateY(-2px);
+  /* Reason: 添加微妙的上浮效果，增强交互反馈 */
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--color-section-border);
+  /* Reason: 增加内边距让卡片头部更有呼吸感 */
+}
+
+.card-icon {
+  width: 22px;
+  height: 22px;
+  stroke: var(--color-moss);
+  opacity: 0.85;
+  transition: var(--transition-normal);
+  /* Reason: 稍微增大图标尺寸，提升视觉层次 */
+}
+
+.settings-card:hover .card-icon {
+  opacity: 1;
+  stroke: var(--color-accent);
+  /* Reason: hover时图标变色，增强交互反馈 */
+}
+
+.card-header h2 {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--color-ink);
+  margin: 0;
+  letter-spacing: 0.3px;
+}
+
+.card-content {
+  padding: 28px;
+  /* Reason: 增加内边距到28px，让表单元素有更多呼吸空间 */
+}
+
+/* 表单元素 */
+.form-group {
+  margin-bottom: 20px;
+  /* Reason: 统一表单组间距为20px，保持视觉节奏 */
+}
+
+.form-group:last-child {
+  margin-bottom: 0;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-ink);
+  margin-bottom: 8px;
+  opacity: 0.9;
+  letter-spacing: 0.2px;
+}
+
+.options-page input[type="text"],
+.options-page input[type="url"],
+.options-page input[type="password"],
+.options-page select {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--color-input-bg);
+  border: 1px solid var(--color-input-border);
+  border-radius: 4px;
+  font-size: 14px;
+  color: var(--color-ink);
+  transition: var(--transition-normal);
+  font-family: 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Reason: 增加内边距和圆角，让输入框更易于点击和视觉识别 */
+}
+
+.options-page input:focus,
+.options-page select:focus {
+  outline: none;
+  border-color: var(--color-moss);
+  background: var(--color-card-bg);
+  box-shadow: 0 0 0 3px rgba(122, 133, 107, 0.1);
+  /* Reason: 添加聚焦时的外发光效果，增强交互反馈 */
+}
+
+.form-hint {
+  font-size: 12px;
+  color: var(--color-stone);
+  margin-top: 6px;
+  margin-bottom: 0;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+/* 模型列表 */
+.model-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.model-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  /* Reason: 使用Grid布局让模型卡片自适应排列，充分利用横向空间 */
+}
+
+.model-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px;
+  background: var(--color-box-bg);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  transition: var(--transition-normal);
+  min-height: 90px;
+  /* Reason: 改为纵向布局，让每个模型卡片更紧凑，支持网格排列 */
+}
+
+.model-item:hover {
+  background: var(--color-tag-bg);
+  border-color: var(--color-accent);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.06);
+  /* Reason: 增强hover效果，添加边框和阴影 */
+}
+
+.model-info {
+  flex: 1;
+  margin-bottom: 12px;
+  /* Reason: 增加底部间距，让信息区和按钮区有明确分隔 */
+}
+
+.model-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-ink);
+  margin-bottom: 6px;
+  line-height: 1.4;
+  /* Reason: 增大字号和行高，提升可读性 */
+}
+
+.model-id {
+  font-size: 12px;
+  color: var(--color-stone);
+  font-family: 'Monaco', 'Courier New', monospace;
+  opacity: 0.8;
+  word-break: break-all;
+  /* Reason: 添加word-break防止长ID溢出 */
+}
+
+.model-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  /* Reason: 按钮右对齐，与卡片布局更协调 */
+}
+
+/* 按钮样式 */
+.btn-small {
+  padding: 6px 14px;
+  font-size: 12px;
+  background: var(--color-stone);
+  color: var(--color-paper);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: var(--transition-normal);
+  opacity: 0.85;
+  font-weight: 500;
+  /* Reason: 增加内边距和圆角，让按钮更易点击 */
+}
+
+.btn-small:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+}
+
+.btn-danger {
+  background: var(--color-accent);
+}
+
+.btn-danger:hover {
+  box-shadow: 0 2px 6px rgba(202, 110, 86, 0.3);
+}
+
+.btn-secondary {
+  background: var(--color-wood);
+}
+
+.add-model-btn {
+  padding: 8px 16px;
+  background: var(--color-moss);
+  color: var(--color-paper);
+  border: none;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition-normal);
+  /* Reason: 增加内边距让按钮更突出 */
+}
+
+.add-model-btn:hover {
+  background: var(--color-accent);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(202, 110, 86, 0.25);
+}
+
+/* 模型表单 */
+.model-form {
+  margin-top: 16px;
+  padding: 20px;
+  background: var(--color-box-bg);
+  border-radius: 6px;
+  border-left: 3px solid var(--color-moss);
+  /* Reason: 增加圆角和内边距，让表单区域更突出 */
+}
+
+.model-form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.model-form-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.form-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.form-col {
+  flex: 1;
+}
+
+.form-col label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-ink);
+  margin-bottom: 8px;
+  opacity: 0.9;
+  letter-spacing: 0.2px;
+}
+
+.form-col input {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--color-input-bg);
+  border: 1px solid var(--color-input-border);
+  border-radius: 4px;
+  font-size: 14px;
+  color: var(--color-ink);
+  transition: var(--transition-normal);
+}
+
+.form-col input:focus {
+  outline: none;
+  border-color: var(--color-moss);
+  background: var(--color-card-bg);
+  box-shadow: 0 0 0 3px rgba(122, 133, 107, 0.1);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* 保存按钮 */
+.save-button {
+  width: 100%;
+  padding: 14px 24px;
+  background: var(--color-moss);
+  color: var(--color-paper);
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition-normal);
+  letter-spacing: 1px;
+  margin-top: 8px;
+  /* Reason: 增加内边距和圆角，让主要操作按钮更突出 */
+}
+
+.save-button:hover {
+  background: var(--color-accent);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(202, 110, 86, 0.3);
+  /* Reason: 增强hover效果，让用户明确感知到可点击 */
+}
+
+.save-button:active {
+  transform: translateY(0);
+}
+
+/* 成功提示 Toast */
+.success-toast {
+  position: fixed;
+  top: 32px;
+  right: 32px;
+  padding: 16px 24px;
+  background: var(--color-moss);
+  color: var(--color-paper);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 1000;
+  font-size: 14px;
+  font-weight: 500;
+  /* Reason: 增加圆角和阴影，使用更流畅的动画曲线 */
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(100px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes slideOut {
+  from {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(100px) scale(0.95);
+  }
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .options-page {
+    padding: 24px 16px;
+  }
+
+  .options-container {
+    max-width: 100%;
+  }
+
+  .card-content {
+    padding: 20px;
+  }
+
+  .form-row {
+    flex-direction: column;
+  }
+
+  .model-list {
+    grid-template-columns: 1fr;
+    /* Reason: 移动端单列显示，避免卡片过窄 */
+  }
+
+  .success-toast {
+    top: 16px;
+    right: 16px;
+    left: 16px;
+    /* Reason: 移动端Toast占满宽度，更易阅读 */
+  }
+}
+
+/* 中等屏幕优化 */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .options-container {
+    max-width: 600px;
+  }
+
+  .model-list {
+    grid-template-columns: 1fr;
+    /* Reason: 中等屏幕也使用单列，保持卡片宽度舒适 */
+  }
+}

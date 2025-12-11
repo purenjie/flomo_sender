@@ -18,11 +18,12 @@ const ApiManager = {
         throw new Error('OpenAI API Key格式不正确');
       }
 
-      const modelId = settings.defaultModel || 
+      const modelId = settings.defaultModel ||
         (settings.models && settings.models.length > 0 ? settings.models[0].id : 'gpt-3.5-turbo');
 
       const truncatedContent = Utils.truncateContent(content);
 
+      // Reason: 使用完整的 API Key 进行认证
       const response = await fetch(settings.openaiApiUrl, {
         method: 'POST',
         headers: {
@@ -47,11 +48,23 @@ const ApiManager = {
       });
 
       if (!response.ok) {
-        throw new Error(`API请求失败: ${response.status} ${response.statusText}`);
+        const errorText = await response.text();
+        Utils.log.error('API错误响应:', errorText);
+
+        // Reason: 为常见的 HTTP 错误提供更友好的提示信息
+        if (response.status === 401) {
+          throw new Error('API认证失败，请检查 OpenAI API Key 是否正确配置');
+        } else if (response.status === 429) {
+          throw new Error('API请求频率超限，请稍后再试');
+        } else if (response.status === 500) {
+          throw new Error('OpenAI服务器错误，请稍后再试');
+        } else {
+          throw new Error(`API请求失败: ${response.status} ${response.statusText}`);
+        }
       }
 
       const data = await response.json();
-      
+
       if (!data.choices || data.choices.length === 0) {
         throw new Error('API返回数据格式错误');
       }

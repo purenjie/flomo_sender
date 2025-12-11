@@ -4,233 +4,113 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Flomo Sender 设置</title>
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-      max-width: 600px;
-      margin: 0 auto;
-      padding: 20px;
-      color: #333;
-    }
-    
-    h1 {
-      color: #339af0;
-      border-bottom: 1px solid #dee2e6;
-      padding-bottom: 10px;
-    }
-    
-    .section {
-      margin-bottom: 30px;
-    }
-    
-    .form-group {
-      margin-bottom: 15px;
-    }
-    
-    label {
-      display: block;
-      margin-bottom: 5px;
-      font-weight: 500;
-    }
-    
-    input[type="text"], input[type="url"], select {
-      width: 100%;
-      padding: 8px 12px;
-      border: 1px solid #ced4da;
-      border-radius: 4px;
-      font-size: 14px;
-    }
-    
-    .description {
-      font-size: 12px;
-      color: #6c757d;
-      margin-top: 5px;
-    }
-    
-    button {
-      background-color: #339af0;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      padding: 10px 15px;
-      font-size: 14px;
-      cursor: pointer;
-      transition: background-color 0.3s;
-    }
-    
-    button:hover {
-      background-color: #228be6;
-    }
-    
-    .success-message {
-      color: #2b8a3e;
-      background-color: #d3f9d8;
-      border: 1px solid #b2f2bb;
-      border-radius: 4px;
-      padding: 10px;
-      margin-top: 20px;
-      display: none;
-    }
-    
-    .model-list {
-      margin-top: 15px;
-      border: 1px solid #dee2e6;
-      border-radius: 4px;
-      overflow: hidden;
-    }
-    
-    .model-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 15px;
-      border-bottom: 1px solid #dee2e6;
-    }
-    
-    .model-item:last-child {
-      border-bottom: none;
-    }
-    
-    .model-name {
-      font-weight: 500;
-    }
-    
-    .model-actions {
-      display: flex;
-      gap: 8px;
-    }
-    
-    .btn-small {
-      padding: 5px 10px;
-      font-size: 12px;
-    }
-    
-    .btn-danger {
-      background-color: #fa5252;
-    }
-    
-    .btn-danger:hover {
-      background-color: #e03131;
-    }
-    
-    .model-form {
-      margin-top: 15px;
-      padding: 15px;
-      border: 1px solid #dee2e6;
-      border-radius: 4px;
-      background-color: #f8f9fa;
-      display: none;
-    }
-    
-    .model-form-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 15px;
-    }
-    
-    .model-form-title {
-      font-weight: 500;
-      margin: 0;
-    }
-    
-    .form-row {
-      display: flex;
-      gap: 15px;
-      margin-bottom: 15px;
-    }
-    
-    .form-col {
-      flex: 1;
-    }
-    
-    .form-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-    }
-    
-    .btn-secondary {
-      background-color: #adb5bd;
-    }
-    
-    .btn-secondary:hover {
-      background-color: #868e96;
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500&display=swap" rel="stylesheet">
 </head>
-<body>
-  <h1>Flomo Sender 设置</h1>
-  
-  <div class="section">
-    <h2>Flomo API 设置</h2>
-    <div class="form-group">
-      <label for="flomo-api-url">Flomo API URL</label>
-      <input type="url" id="flomo-api-url" placeholder="https://flomoapp.com/iwh/xxxxxx/xxxxxxx/">
-      <p class="description">在 Flomo 网页版 > 设置 > API 获取你的 API 地址</p>
-    </div>
+<body class="options-page">
+  <div class="theme-toggle" id="theme-toggle" title="切换暗色/亮色模式">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
   </div>
-  
-  <div class="section">
-    <h2>OpenAI API 设置（用于AI总结）</h2>
-    <div class="form-group">
-      <label for="openai-api-url">OpenAI API 地址</label>
-      <input type="url" id="openai-api-url" placeholder="https://api.openai.com/v1/chat/completions" value="https://api.openai.com/v1/chat/completions">
-    </div>
-    <div class="form-group">
-      <label for="openai-api-key">OpenAI API Key</label>
-      <input type="text" id="openai-api-key" placeholder="sk-...">
-      <p class="description">在 OpenAI 官网获取你的 API Key</p>
-    </div>
-    
-    <div class="form-group">
-      <label for="default-model">默认模型</label>
-      <select id="default-model">
-        <!-- 将由 JavaScript 填充 -->
-      </select>
-    </div>
-    
-    <div class="form-group">
-      <div class="model-header">
-        <h3>模型配置</h3>
-        <button id="add-model-btn" class="btn-small">添加模型</button>
+
+  <div class="options-container">
+    <header class="options-header">
+      <div class="header-accent"></div>
+      <h1>Flomo Sender 设置</h1>
+    </header>
+
+    <!-- Flomo API 卡片 -->
+    <section class="settings-card">
+      <div class="card-header">
+        <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+          <polyline points="10 9 9 9 8 9"></polyline>
+        </svg>
+        <h2>Flomo API</h2>
       </div>
-      
-      <div id="model-list" class="model-list">
-        <!-- 将由 JavaScript 填充 -->
-      </div>
-      
-      <div id="model-form" class="model-form">
-        <div class="model-form-header">
-          <h4 id="model-form-title" class="model-form-title">添加模型</h4>
-          <button id="close-model-form" class="btn-small btn-secondary">关闭</button>
+      <div class="card-content">
+        <div class="form-group">
+          <label for="flomo-api-url">API 地址</label>
+          <input type="url" id="flomo-api-url" placeholder="https://flomoapp.com/iwh/xxxxxx/xxxxxxx/">
+          <p class="form-hint">在 Flomo 网页版 > 设置 > API 获取你的 API 地址</p>
         </div>
-        
-        <div class="form-row">
-          <div class="form-col">
-            <label for="model-name">模型名称</label>
-            <input type="text" id="model-name" placeholder="例如：GPT-3.5">
+      </div>
+    </section>
+
+    <!-- AI 模型卡片 -->
+    <section class="settings-card">
+      <div class="card-header">
+        <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+        </svg>
+        <h2>AI 模型配置</h2>
+      </div>
+      <div class="card-content">
+        <div class="form-group">
+          <label for="openai-api-url">API 地址</label>
+          <input type="url" id="openai-api-url" placeholder="https://api.deepseek.com/v1/chat/completions">
+          <p class="form-hint">支持 OpenAI 兼容的 API 接口</p>
+        </div>
+
+        <div class="form-group">
+          <label for="openai-api-key">API Key</label>
+          <input type="password" id="openai-api-key" placeholder="sk-...">
+          <p class="form-hint">在对应平台获取你的 API Key</p>
+        </div>
+
+        <div class="form-group">
+          <label for="default-model">默认模型</label>
+          <select id="default-model">
+            <!-- 将由 JavaScript 填充 -->
+          </select>
+        </div>
+
+        <div class="form-group">
+          <div class="model-header">
+            <label>模型列表</label>
+            <button id="add-model-btn" class="add-model-btn">添加模型</button>
           </div>
-          <div class="form-col">
-            <label for="model-id">模型ID</label>
-            <input type="text" id="model-id" placeholder="例如：gpt-3.5-turbo">
+
+          <div id="model-list" class="model-list">
+            <!-- 将由 JavaScript 填充 -->
+          </div>
+
+          <div id="model-form" class="model-form" style="display: none;">
+            <div class="model-form-header">
+              <h4 id="model-form-title" class="model-form-title">添加模型</h4>
+              <button id="close-model-form" class="btn-small btn-secondary">关闭</button>
+            </div>
+
+            <div class="form-row">
+              <div class="form-col">
+                <label for="model-name">模型名称</label>
+                <input type="text" id="model-name" placeholder="例如：DeepSeek Chat">
+              </div>
+              <div class="form-col">
+                <label for="model-id">模型 ID</label>
+                <input type="text" id="model-id" placeholder="例如：deepseek-chat">
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button id="cancel-model" class="btn-small btn-secondary">取消</button>
+              <button id="save-model" class="btn-small">保存</button>
+            </div>
           </div>
         </div>
-        
-        <div class="form-actions">
-          <button id="cancel-model" class="btn-secondary">取消</button>
-          <button id="save-model">保存</button>
-        </div>
       </div>
-    </div>
+    </section>
+
+    <!-- 保存按钮 -->
+    <button id="save-btn" class="save-button">保存设置</button>
   </div>
-  
-  <button id="save-btn">保存设置</button>
-  
-  <div id="success-message" class="success-message">
-    设置已保存成功！
-  </div>
-  
+
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
   <script src="options.js"></script>
 </body>
-</html> 
+</html>

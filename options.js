@@ -1,10 +1,7 @@
 document.addEventListener('DOMContentLoaded', function() {
-  // 默认模型列表
-  const defaultModels = [
-    { name: 'GPT-3.5 Turbo', id: 'gpt-3.5-turbo' },
-    { name: 'GPT-4', id: 'gpt-4' },
-    { name: 'GPT-4 Turbo', id: 'gpt-4-turbo' }
-  ];
+  // 默认模型列表 - 更新为 DeepSeek
+  const defaultModels = CONFIG.DEFAULT_MODELS;
+  const defaultApiUrl = CONFIG.API.OPENAI_DEFAULT_URL;
 
   // DOM 元素
   const flomoApiUrlInput = document.getElementById('flomo-api-url');
@@ -21,7 +18,6 @@ document.addEventListener('DOMContentLoaded', function() {
   const cancelModelBtn = document.getElementById('cancel-model');
   const closeModelFormBtn = document.getElementById('close-model-form');
   const saveBtn = document.getElementById('save-btn');
-  const successMessage = document.getElementById('success-message');
 
   // 当前编辑的模型索引
   let editingModelIndex = -1;
@@ -30,6 +26,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // 从存储中加载保存的设置
   loadSettings();
+
+  // 初始化主题
+  initTheme();
 
   // 添加事件监听器
   addModelBtn.addEventListener('click', showAddModelForm);
@@ -40,25 +39,37 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // 加载设置
   function loadSettings() {
-    chrome.storage.sync.get(['flomoApiUrl', 'openaiApiUrl', 'openaiApiKey', 'models', 'defaultModel'], function(data) {
+    chrome.storage.sync.get([
+      'flomoApiUrl',
+      'openaiApiUrl',
+      'openaiApiKey',
+      'models',
+      'defaultModel',
+      'darkTheme'
+    ], function(data) {
       if (data.flomoApiUrl) {
         flomoApiUrlInput.value = data.flomoApiUrl;
       }
-      
-      if (data.openaiApiUrl) {
-        openaiApiUrlInput.value = data.openaiApiUrl;
-      }
-      
+
+      // Reason: 设置默认 API URL 为 DeepSeek
+      openaiApiUrlInput.value = data.openaiApiUrl || defaultApiUrl;
+
       if (data.openaiApiKey) {
         openaiApiKeyInput.value = data.openaiApiKey;
       }
-      
+
       // 加载模型列表
       models = data.models || defaultModels;
-      
+
+      // 加载主题
+      if (data.darkTheme) {
+        document.body.classList.add('dark-theme');
+        updateThemeIcon(true);
+      }
+
       // 渲染模型列表
       renderModelList();
-      
+
       // 填充默认模型下拉框
       populateDefaultModelSelect(data.defaultModel);
     });
@@ -205,7 +216,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // 简单验证
     if (!flomoApiUrl) {
-      alert('请输入Flomo API URL');
+      showToast('请输入 Flomo API URL', false);
       return;
     }
 
@@ -217,13 +228,66 @@ document.addEventListener('DOMContentLoaded', function() {
       models: models,
       defaultModel: defaultModel
     }, function() {
-      // 显示成功消息
-      successMessage.style.display = 'block';
-      
-      // 3秒后隐藏成功消息
-      setTimeout(function() {
-        successMessage.style.display = 'none';
-      }, 3000);
+      // 显示成功 Toast
+      showToast('设置已保存成功', true);
     });
+  }
+
+  // 主题切换功能
+  function initTheme() {
+    const themeToggle = document.getElementById('theme-toggle');
+    if (themeToggle) {
+      themeToggle.addEventListener('click', async function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        document.body.classList.toggle('dark-theme');
+        const isDarkTheme = document.body.classList.contains('dark-theme');
+
+        await chrome.storage.sync.set({ darkTheme: isDarkTheme });
+        updateThemeIcon(isDarkTheme);
+
+        Utils.log.info('主题已切换:', isDarkTheme ? '暗色' : '亮色');
+      });
+    }
+  }
+
+  // 更新主题图标
+  function updateThemeIcon(isDarkTheme) {
+    const themeToggle = document.getElementById('theme-toggle');
+    if (!themeToggle) return;
+
+    const iconSvg = themeToggle.querySelector('svg');
+    if (iconSvg) {
+      if (isDarkTheme) {
+        // 太阳图标
+        iconSvg.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+      } else {
+        // 月亮图标
+        iconSvg.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+      }
+    }
+  }
+
+  // Toast 提示
+  function showToast(message, isSuccess = true) {
+    // 移除已存在的 toast
+    const existingToast = document.querySelector('.success-toast');
+    if (existingToast) {
+      existingToast.remove();
+    }
+
+    const toast = document.createElement('div');
+    toast.className = 'success-toast';
+    toast.textContent = message;
+    toast.style.background = isSuccess ? 'var(--color-moss)' : 'var(--color-accent)';
+    document.body.appendChild(toast);
+
+    setTimeout(function() {
+      toast.style.animation = 'slideOut 0.3s ease';
+      setTimeout(function() {
+        toast.remove();
+      }, 300);
+    }, 2000);
   }
 }); 

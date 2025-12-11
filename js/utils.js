@@ -3,19 +3,16 @@ const Utils = {
   // 日志管理
   log: {
     info: (message, ...args) => {
-      if (Utils.isDevelopment()) {
-        console.log(`[Flomo Sender] ${message}`, ...args);
-      }
+      // Reason: 始终输出日志，方便调试
+      console.log(`[Flomo Sender] ${message}`, ...args);
     },
     error: (message, ...args) => {
-      if (Utils.isDevelopment()) {
-        console.error(`[Flomo Sender Error] ${message}`, ...args);
-      }
+      // Reason: 始终输出错误日志，方便调试
+      console.error(`[Flomo Sender Error] ${message}`, ...args);
     },
     warn: (message, ...args) => {
-      if (Utils.isDevelopment()) {
-        console.warn(`[Flomo Sender Warning] ${message}`, ...args);
-      }
+      // Reason: 始终输出警告日志，方便调试
+      console.warn(`[Flomo Sender Warning] ${message}`, ...args);
     }
   },
 

@@ -8,14 +8,14 @@ class FlomoSenderPopup {
 
   async init() {
     Utils.log.info('初始化Flomo Sender弹窗');
-    
+
     try {
       await this.cacheElements();
       await this.loadCurrentTab();
       await this.loadTagsHistory();
       await this.initEventListeners();
       await this.initTheme();
-      
+
       Utils.log.info('Flomo Sender弹窗初始化完成');
     } catch (error) {
       Utils.log.error('初始化失败:', error);
@@ -30,8 +30,10 @@ class FlomoSenderPopup {
       aiToggle: Utils.dom.$('#ai-toggle'),
       aiSection: Utils.dom.$('#ai-section'),
       generateSummaryBtn: Utils.dom.$('#generate-summary'),
-      aiSummary: Utils.dom.$('#ai-summary'),
       aiLoading: Utils.dom.$('#ai-loading'),
+      aiInsightContent: Utils.dom.$('#ai-insight-content'),
+      aiSummaryText: Utils.dom.$('#ai-summary-text'),
+      aiQuestionText: Utils.dom.$('#ai-question-text'),
       thoughtsInput: Utils.dom.$('#thoughts-input'),
       tagsInput: Utils.dom.$('#tags-input'),
       tagsHistory: Utils.dom.$('#tags-history'),
@@ -39,7 +41,7 @@ class FlomoSenderPopup {
     };
 
     this.themeToggle = Utils.dom.$('#theme-toggle');
-    
+
     // 验证关键元素是否存在
     const requiredElements = ['titleDisplay', 'urlDisplay', 'submitBtn'];
     for (const key of requiredElements) {
@@ -112,7 +114,7 @@ class FlomoSenderPopup {
 
   async handleGenerateSummary() {
     if (this.isProcessing) return;
-    
+
     try {
       this.isProcessing = true;
       Utils.dom.show(this.elements.aiLoading);
@@ -123,11 +125,39 @@ class FlomoSenderPopup {
         chrome.tabs.query({active: true, currentWindow: true}, resolve);
       });
 
+      // Reason: 使用 func 参数而不是 function，避免 CSP 违规
       // 执行内容提取脚本
       const results = await new Promise((resolve, reject) => {
         chrome.scripting.executeScript({
           target: {tabId: currentTab.id},
-          function: this.getPageContent
+          func: () => {
+            try {
+              function getMainContent() {
+                // 尝试获取主要内容
+                const selectors = ['article', 'main', '.content', '.article', '.post'];
+
+                for (const selector of selectors) {
+                  const element = document.querySelector(selector);
+                  if (element && element.innerText.trim()) {
+                    return element.innerText;
+                  }
+                }
+
+                // 获取所有段落内容
+                const paragraphs = Array.from(document.querySelectorAll('p'));
+                if (paragraphs.length > 0) {
+                  return paragraphs.map(p => p.innerText).join('\n\n');
+                }
+
+                // 最后的方案
+                return document.body.innerText;
+              }
+
+              return getMainContent() || '无法获取页面内容';
+            } catch (error) {
+              return `获取内容时出错: ${error.message}`;
+            }
+          }
         }, (results) => {
           if (chrome.runtime.lastError) {
             reject(chrome.runtime.lastError);
@@ -137,15 +167,35 @@ class FlomoSenderPopup {
         });
       });
 
+      // Reason: 验证结果存在，避免在特殊页面（chrome://等）上出错
+      if (!results || !results.length || !results[0].result) {
+        throw new Error('无法从当前页面提取内容，请在普通网页上使用此功能');
+      }
+
       const pageContent = results[0].result;
       Utils.log.info('页面内容已提取，长度:', pageContent.length);
 
       // 调用AI生成摘要
       const result = await ApiManager.getSummary(pageContent);
-      
+
       if (result.success) {
-        this.elements.aiSummary.value = result.data;
-        NotificationManager.show('AI摘要生成成功', true);
+        // Reason: 解析 AI 返回的结构化内容（摘要和思考契机）
+        const insight = this.parseAIInsight(result.data);
+
+        // 填充内容到对应区域
+        this.elements.aiSummaryText.textContent = insight.summary;
+        this.elements.aiQuestionText.textContent = insight.question;
+
+        // 显示洞察内容区域
+        Utils.dom.show(this.elements.aiInsightContent);
+
+        // Reason: 自动打开 AI 开关并显示洞察区域，提升用户体验
+        if (!this.elements.aiToggle.checked) {
+          this.elements.aiToggle.checked = true;
+          this.elements.aiSection.style.display = 'block';
+        }
+
+        NotificationManager.show('AI洞察生成成功', true);
       } else {
         throw new Error(result.error);
       }
@@ -157,36 +207,6 @@ class FlomoSenderPopup {
       this.isProcessing = false;
       Utils.dom.hide(this.elements.aiLoading);
       this.elements.generateSummaryBtn.disabled = false;
-    }
-  }
-
-  // 提取页面内容的函数（注入到页面中执行）
-  getPageContent() {
-    try {
-      function getMainContent() {
-        // 尝试获取主要内容
-        const selectors = ['article', 'main', '.content', '.article', '.post'];
-        
-        for (const selector of selectors) {
-          const element = document.querySelector(selector);
-          if (element && element.innerText.trim()) {
-            return element.innerText;
-          }
-        }
-        
-        // 获取所有段落内容
-        const paragraphs = Array.from(document.querySelectorAll('p'));
-        if (paragraphs.length > 0) {
-          return paragraphs.map(p => p.innerText).join('\n\n');
-        }
-        
-        // 最后的方案
-        return document.body.innerText;
-      }
-      
-      return getMainContent() || '无法获取页面内容';
-    } catch (error) {
-      return `获取内容时出错: ${error.message}`;
     }
   }
 
@@ -227,15 +247,40 @@ class FlomoSenderPopup {
     }
   }
 
+  parseAIInsight(content) {
+    // Reason: 解析 AI 返回的 [摘要] 和 [思考契机] 两个部分
+    const summaryMatch = content.match(/\[摘要\]([\s\S]*?)(?=\[思考契机\]|$)/);
+    const questionMatch = content.match(/\[思考契机\]([\s\S]*?)$/);
+
+    return {
+      summary: summaryMatch ? summaryMatch[1].trim() : content,
+      question: questionMatch ? questionMatch[1].trim() : ''
+    };
+  }
+
   collectFormData() {
+    // Reason: 收集摘要和思考契机内容，组合成完整的 AI 洞察
+    let aiInsight = '';
+    if (this.elements.aiToggle.checked) {
+      const summary = this.elements.aiSummaryText.textContent.trim();
+      const question = this.elements.aiQuestionText.textContent.trim();
+
+      if (summary) {
+        aiInsight = summary;
+        if (question) {
+          aiInsight += `\n\n思考契机：${question}`;
+        }
+      }
+    }
+
     return {
       title: this.elements.titleDisplay.textContent,
       url: this.elements.urlDisplay.textContent,
-      aiSummary: this.elements.aiSummary.value.trim(),
+      aiSummary: aiInsight,
       thoughts: Utils.validation.sanitizeInput(this.elements.thoughtsInput.value.trim()),
       rawTags: this.elements.tagsInput.value.trim(),
       tags: Utils.formatTags(this.elements.tagsInput.value.trim()),
-      useAI: this.elements.aiToggle.checked
+      useAI: this.elements.aiToggle.checked && aiInsight.length > 0
     };
   }
 
@@ -260,7 +305,9 @@ class FlomoSenderPopup {
   }
 
   clearForm() {
-    this.elements.aiSummary.value = '';
+    this.elements.aiSummaryText.textContent = '';
+    this.elements.aiQuestionText.textContent = '';
+    Utils.dom.hide(this.elements.aiInsightContent);
     this.elements.thoughtsInput.value = '';
     this.elements.tagsInput.value = '';
   }
