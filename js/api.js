@@ -6,6 +6,7 @@ const ApiManager = {
       const settings = await Utils.storage.get([
         CONFIG.STORAGE_KEYS.OPENAI_API_KEY,
         CONFIG.STORAGE_KEYS.OPENAI_API_URL,
+        CONFIG.STORAGE_KEYS.AI_PROMPT,
         CONFIG.STORAGE_KEYS.DEFAULT_MODEL,
         CONFIG.STORAGE_KEYS.MODELS
       ]);
@@ -21,6 +22,10 @@ const ApiManager = {
       const modelId = settings.defaultModel ||
         (settings.models && settings.models.length > 0 ? settings.models[0].id : 'gpt-3.5-turbo');
 
+      const systemPrompt = settings.aiPrompt && settings.aiPrompt.trim().length > 0
+        ? settings.aiPrompt
+        : CONFIG.AI_PROMPT;
+
       const truncatedContent = Utils.truncateContent(content);
 
       // Reason: 使用完整的 API Key 进行认证
@@ -35,7 +40,7 @@ const ApiManager = {
           messages: [
             {
               role: "system",
-              content: CONFIG.AI_PROMPT
+              content: systemPrompt
             },
             {
               role: "user",

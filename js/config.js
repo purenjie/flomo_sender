@@ -5,6 +5,7 @@ const CONFIG = {
     FLOMO_API_URL: 'flomoApiUrl',
     OPENAI_API_URL: 'openaiApiUrl', 
     OPENAI_API_KEY: 'openaiApiKey',
+    AI_PROMPT: 'aiPrompt',
     MODELS: 'models',
     DEFAULT_MODEL: 'defaultModel',
     TAGS_HISTORY: 'tagsHistory',

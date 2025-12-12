@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', function() {
   const flomoApiUrlInput = document.getElementById('flomo-api-url');
   const openaiApiUrlInput = document.getElementById('openai-api-url');
   const openaiApiKeyInput = document.getElementById('openai-api-key');
+  const aiPromptInput = document.getElementById('ai-prompt');
   const defaultModelSelect = document.getElementById('default-model');
   const modelListContainer = document.getElementById('model-list');
   const addModelBtn = document.getElementById('add-model-btn');
@@ -17,6 +18,7 @@ document.addEventListener('DOMContentLoaded', function() {
   const saveModelBtn = document.getElementById('save-model');
   const cancelModelBtn = document.getElementById('cancel-model');
   const closeModelFormBtn = document.getElementById('close-model-form');
+  const resetAiPromptBtn = document.getElementById('reset-ai-prompt');
   const saveBtn = document.getElementById('save-btn');
 
   // 当前编辑的模型索引
@@ -35,6 +37,9 @@ document.addEventListener('DOMContentLoaded', function() {
   closeModelFormBtn.addEventListener('click', hideModelForm);
   cancelModelBtn.addEventListener('click', hideModelForm);
   saveModelBtn.addEventListener('click', saveModel);
+  if (resetAiPromptBtn) {
+    resetAiPromptBtn.addEventListener('click', resetAiPromptToDefault);
+  }
   saveBtn.addEventListener('click', saveSettings);
 
   // 加载设置
@@ -43,6 +48,7 @@ document.addEventListener('DOMContentLoaded', function() {
       'flomoApiUrl',
       'openaiApiUrl',
       'openaiApiKey',
+      CONFIG.STORAGE_KEYS.AI_PROMPT,
       'models',
       'defaultModel',
       'darkTheme'
@@ -56,6 +62,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
       if (data.openaiApiKey) {
         openaiApiKeyInput.value = data.openaiApiKey;
+      }
+
+      // Load AI prompt with default fallback
+      if (aiPromptInput) {
+        aiPromptInput.value = data.aiPrompt || CONFIG.AI_PROMPT;
       }
 
       // 加载模型列表
@@ -212,6 +223,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const flomoApiUrl = flomoApiUrlInput.value.trim();
     const openaiApiUrl = openaiApiUrlInput.value.trim();
     const openaiApiKey = openaiApiKeyInput.value.trim();
+    const aiPrompt = (aiPromptInput ? aiPromptInput.value.trim() : '') || CONFIG.AI_PROMPT;
     const defaultModel = defaultModelSelect.value;
 
     // 简单验证
@@ -225,12 +237,20 @@ document.addEventListener('DOMContentLoaded', function() {
       flomoApiUrl: flomoApiUrl,
       openaiApiUrl: openaiApiUrl,
       openaiApiKey: openaiApiKey,
+      [CONFIG.STORAGE_KEYS.AI_PROMPT]: aiPrompt,
       models: models,
       defaultModel: defaultModel
     }, function() {
       // 显示成功 Toast
       showToast('设置已保存成功', true);
     });
+  }
+
+  // Reset AI prompt to default
+  function resetAiPromptToDefault() {
+    if (!aiPromptInput) return;
+    aiPromptInput.value = CONFIG.AI_PROMPT;
+    showToast('已恢复默认提示词', true);
   }
 
   // 主题切换功能
